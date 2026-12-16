@@ -28,6 +28,7 @@ export const TOKEN_CATEGORIES = [
   { id: 'workouts', max: 'apply' },
   { id: 'plans', max: 'apply' },
   { id: 'bodyweight', max: 'apply' },
+  { id: 'habits', max: 'apply' },
   { id: 'measurements', max: 'apply' },
   { id: 'notes', max: 'view' },
 ];
@@ -47,6 +48,7 @@ export const KEY_CATEGORY = {
   scheduleMode: ['plans'], programmes: ['plans'], programme: ['plans'],
   loadKind: ['plans'], barWeights: ['plans'],
   bodyweight: ['bodyweight'], targetW: ['bodyweight'], rateGoal: ['bodyweight'],
+  habits: ['habits'], habitChecks: ['habits'], habitChallenge: ['habits'], habitRuns: ['habits'],
   measurements: ['measurements'], customMeasurements: ['measurements'], measurementEnabled: ['measurements'],
   dayNotes: ['notes'], exNotes: ['notes'], gymNotes: ['notes'], journalFolders: ['notes'],
   recoverySessions: ['workouts'], activities: ['workouts'],

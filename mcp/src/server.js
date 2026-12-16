@@ -9,10 +9,11 @@ import { ignoredFields, withIgnored } from './ignored-fields.js'
 import { TOOLS } from './tools.js'
 import { WRITE_TOOLS } from './write-tools.js'
 import { ROUTINE_TOOLS } from './routine-tools.js'
+import { HABIT_TOOLS, HABIT_WRITES } from './habit-tools.js'
 import { BODYWEIGHT_TOOLS } from './bodyweight-tools.js'
 
 export const VERSION = '0.2.0'
-export const ALL_TOOLS = [...TOOLS, ...WRITE_TOOLS, ...ROUTINE_TOOLS, ...BODYWEIGHT_TOOLS]
+export const ALL_TOOLS = [...TOOLS, ...WRITE_TOOLS, ...ROUTINE_TOOLS, ...BODYWEIGHT_TOOLS, ...HABIT_TOOLS]
 
 // What each tool needs of a scoped token: [category, level] (api/tokens.js TOKEN_CATEGORIES).
 export const TOOL_NEEDS = {
@@ -30,10 +31,12 @@ export const TOOL_NEEDS = {
   // One of the user's own exercises, for the plans an assistant builds (the api files customEx under
   // Workouts and Plans alike; this tool asks for Plans, where making exercises belongs).
   create_exercise: ['plans', 'apply'],
-  log_bodyweight: ['bodyweight', 'apply'],
+  log_bodyweight: ['bodyweight', 'apply'], update_body_metrics: ['bodyweight', 'apply'],
+  get_habits: ['habits', 'view'], get_habit_report: ['habits', 'view'],
+  ...Object.fromEntries(HABIT_WRITES.map(tool => [tool.name, ['habits', 'apply']])),
 }
 const RANK = { off: 0, view: 1, apply: 2 }
-const WRITES = new Set(['log_workout', 'create_routine', 'update_routine', 'delete_routine', 'create_exercise', 'log_bodyweight'])
+const WRITES = new Set(['log_workout', 'create_routine', 'update_routine', 'delete_routine', 'create_exercise', 'log_bodyweight', 'update_body_metrics', ...HABIT_WRITES.map(tool => tool.name)])
 
 /** Whether a token holding `scopes` can use tool `name`. No scopes (the data folder, a paired
  *  session): every tool. A tool not in TOOL_NEEDS is never offered to a scoped token. */
@@ -56,6 +59,7 @@ export const INSTRUCTIONS = [
   'Routines can sit in folders in Plan (a programme, a training block): list_routines has the folders in use and each routine\'s own, and `folder` on create_routine or update_routine files one. Put a new routine beside the ones it belongs with, and ask when it is not clear which folder. A folder named Archive (or that word in the user\'s language) is for routines no longer in use: it stays folded and its routines are left off the watch, so file nothing there the user still trains with.',
   'To log a session the user describes, use log_workout (dry_run first if you had to guess anything); a weigh-in, log_bodyweight.',
   'Weights are in the profile\'s unit (kg or lb) unless you say otherwise. Deleting needs the user\'s explicit yes.',
+  'Use get_habits for ids before update_habit, log_habits or manage_habit_challenge. Use get_habit_report for consistency. For metrics on an existing weigh-in, use get_bodyweight then update_body_metrics with only the changes the user supplies.',
   'A tool that is missing was not granted: the user picks what you may see and change when they connect openGym.',
 ].join(' ')
 
@@ -67,7 +71,7 @@ export function buildServer({ scopes = null, around = fn => fn() } = {}) {
   for (const t of ALL_TOOLS) {
     if (!toolAllowed(t.name, scopes)) continue
     const annotations = WRITES.has(t.name)
-      ? { readOnlyHint: false, destructiveHint: t.name === 'delete_routine', idempotentHint: t.name === 'log_workout', openWorldHint: false }
+      ? { readOnlyHint: false, destructiveHint: ['remove_habit', 'manage_habit_challenge', 'delete_routine'].includes(t.name), idempotentHint: t.name === 'log_workout', openWorldHint: false }
       : { readOnlyHint: true, openWorldHint: false }
     const run = async params => {
       try {

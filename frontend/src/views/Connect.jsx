@@ -26,7 +26,8 @@ export default function Connect() {
       setReq(r)
       // What the assistant asked for, else enough to read the training and plan it.
       const asked = r.scopes && Object.values(r.scopes).some(v => v !== 'off')
-      setScopes(asked ? r.scopes : { workouts: 'view', plans: 'apply', bodyweight: 'view', measurements: 'off', notes: 'off' })
+      const defaults = { workouts: 'view', plans: 'apply', bodyweight: 'view', measurements: 'off', notes: 'off' }
+      setScopes({ ...(asked ? r.scopes : defaults), habits: 'off' })
     }).catch(() => setGone(true))
   }, [id])
 
@@ -57,6 +58,7 @@ export default function Connect() {
       {TOKEN_CATEGORIES.map(c => {
         const opts = c.max === 'apply' ? ['off', 'view', 'apply'] : ['off', 'view']
         return <SelectRow key={c.id} icon={ICON[c.id]} iconTint={TINT[c.id]} title={categoryLabel(c.id)} value={scopes[c.id]}
+          subtitle={c.id === 'bodyweight' ? t('Advanced metrics') : c.id === 'habits' ? t('Habit challenge') : undefined}
           options={opts.map(lv => ({ value: lv, label: levelLabel(lv) }))} onChange={v => { setScopes(s => ({ ...s, [c.id]: v })); setProblem(null) }} />
       })}
     </Section>
